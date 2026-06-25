@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "baseUrl": ".",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@intern-lab/shared": [
+        "./packages/shared/src/index.ts"
+      ],
+      "@intern-lab/db": [
+        "./db/src/index.ts"
+      ]
+    },
+    "declaration": true,
+    "sourceMap": true,
+    "outDir": "dist"
+  }
+}

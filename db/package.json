@@ -1,0 +1,31 @@
+{
+  "name": "@intern-lab/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "tsc -w -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "seed": "node --import tsx src/seed.ts"
+  },
+  "dependencies": {
+    "@intern-lab/shared": "*",
+    "better-sqlite3": "^11.8.1",
+    "bcryptjs": "^3.0.2",
+    "drizzle-orm": "^0.39.2",
+    "nanoid": "^5.1.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "tsx": "^4.19.2"
+  }
+}

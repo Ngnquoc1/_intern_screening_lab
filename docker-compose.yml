@@ -1,0 +1,33 @@
+services:
+  mock-services:
+    build:
+      context: .
+      dockerfile: ./mock-services/Dockerfile
+    ports:
+      - "4100:4100"
+
+  api:
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile
+    environment:
+      PORT: 4000
+      MOCK_SERVICES_URL: http://mock-services:4100
+      LAB_DB_FILE: /app/db/sqlite/lab.sqlite
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mock-services
+    volumes:
+      - ./db/sqlite:/app/db/sqlite
+
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile
+    environment:
+      VITE_API_BASE_URL: http://api:4000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api

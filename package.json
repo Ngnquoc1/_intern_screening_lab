@@ -1,0 +1,27 @@
+{
+  "name": "ops-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "db",
+    "mock-services"
+  ],
+  "scripts": {
+    "dev": "npm run db:seed && concurrently -k -n mock,api,web -c blue,green,magenta \"npm run dev --workspace @intern-lab/mock-services\" \"npm run dev --workspace @intern-lab/api\" \"npm run dev --workspace @intern-lab/web\"",
+    "build": "npm run build --workspace @intern-lab/shared && npm run build --workspace @intern-lab/db && npm run build --workspace @intern-lab/mock-services && npm run build --workspace @intern-lab/api && npm run build --workspace @intern-lab/web",
+    "lint": "npm run lint --workspace @intern-lab/shared && npm run lint --workspace @intern-lab/db && npm run lint --workspace @intern-lab/mock-services && npm run lint --workspace @intern-lab/api && npm run lint --workspace @intern-lab/web",
+    "test": "npm run test --workspace @intern-lab/api",
+    "db:seed": "npm run seed --workspace @intern-lab/db"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
