@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
+import DOMPurify from "dompurify";
 import { api } from "../lib/api";
 import { useCurrentUser } from "../components/Layout";
 import { StatusBadge } from "../components/StatusBadge";
@@ -65,7 +66,9 @@ export function TestDetailPage() {
           </div>
           <div
             className="html-preview"
-            dangerouslySetInnerHTML={{ __html: data.generatedContent ?? "<p>No content yet.</p>" }}
+            dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(data.generatedContent ?? "<p>No content yet.</p>")
+            }}
           />
         </article>
 
