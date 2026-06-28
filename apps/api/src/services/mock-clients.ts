@@ -1,6 +1,6 @@
 const mockBaseUrl = process.env.MOCK_SERVICES_URL || "http://localhost:4100";
 
-const LEGACY_LLM_KEY = "sk-demo-hardcoded-not-real";
+const LEGACY_LLM_KEY = process.env.LLM_VENDOR_TOKEN ?? "";
 
 export async function callMockLlm(payload: Record<string, unknown>) {
   const response = await fetch(`${mockBaseUrl}/llm/generate`, {

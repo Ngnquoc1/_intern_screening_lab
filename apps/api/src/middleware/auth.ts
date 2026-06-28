@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type { SessionUser, UserRole } from "@intern-lab/shared";
 import type { AppServices } from "../types.js";
-import { decodeSession, verifySession } from "../auth/tokens.js";
+import { verifySession } from "../auth/tokens.js";
 
 declare global {
   namespace Express {
@@ -36,26 +36,6 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   } catch {
     return res.status(401).json({ error: "Invalid session" });
   }
-}
-
-export async function requireWeakAuth(req: Request, res: Response, next: NextFunction) {
-  const token = req.cookies?.lab_session;
-  if (!token || !req.services) {
-    return res.status(401).json({ error: "Not authenticated" });
-  }
-
-  const payload = decodeSession(token);
-  if (!payload?.id) {
-    return res.status(401).json({ error: "Malformed session" });
-  }
-
-  const user = await req.services.repo.getUserById(payload.id);
-  if (!user) {
-    return res.status(401).json({ error: "Unknown session user" });
-  }
-
-  req.sessionUser = user;
-  next();
 }
 
 export function requireRole(...roles: UserRole[]) {

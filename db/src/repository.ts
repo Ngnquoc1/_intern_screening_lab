@@ -342,6 +342,7 @@ export function createRepository(client: LabDatabaseClient) {
           tenantId: executionsTable.tenantId
         })
         .from(executionsTable)
+        .where(eq(executionsTable.tenantId, user.tenantId))
         .orderBy(desc(executionsTable.createdAt))
         .limit(5);
 
@@ -392,9 +393,6 @@ export function createRepository(client: LabDatabaseClient) {
       }
 
       if (row.tenantId !== user.tenantId && user.role !== "admin") {
-        if (includeHistory) {
-          return await mapTest(client, row, true);
-        }
         return null;
       }
 
