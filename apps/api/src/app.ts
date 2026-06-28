@@ -4,7 +4,7 @@ import express from "express";
 import { createDatabaseClient, createRepository } from "@intern-lab/db";
 import { CreateTestInputSchema, StartExecutionInputSchema, UpdateTestInputSchema } from "@intern-lab/shared";
 import { signSession } from "./auth/tokens.js";
-import { attachServices, requireAuth, requireRole, requireWeakAuth } from "./middleware/auth.js";
+import { attachServices, requireAuth, requireRole } from "./middleware/auth.js";
 import { runExecution } from "./services/execution-service.js";
 import type { AppServices } from "./types.js";
 
@@ -23,9 +23,14 @@ export async function createApp(options: CreateAppOptions = {}) {
 
   const app = express();
 
+  const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.use(
     cors({
-      origin: true,
+      origin: allowedOrigins,
       credentials: true
     })
   );
@@ -51,7 +56,8 @@ export async function createApp(options: CreateAppOptions = {}) {
     res.cookie("lab_session", signSession(user), {
       httpOnly: true,
       sameSite: "lax",
-      secure: false
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 8 * 60 * 60 * 1000
     });
 
     return res.json({ user });
@@ -111,7 +117,7 @@ export async function createApp(options: CreateAppOptions = {}) {
     res.json(updated);
   });
 
-  app.get("/api/tests/:id/executions", requireWeakAuth, async (req, res) => {
+  app.get("/api/tests/:id/executions", requireAuth, async (req, res) => {
     const testId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     const rows = await repo.listExecutions(req.sessionUser!, testId);
     res.json(rows);
@@ -142,9 +148,9 @@ export async function createApp(options: CreateAppOptions = {}) {
         latencyMs: null
       });
 
+      console.error("Execution failed", error);
       res.status(500).json({
-        error: error instanceof Error ? error.message : "Unknown execution failure",
-        stack: error instanceof Error ? error.stack : null
+        error: error instanceof Error ? error.message : "Unknown execution failure"
       });
     }
   });
